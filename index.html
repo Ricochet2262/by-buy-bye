@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>掏包网</title>
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    .attribution {
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .attribution a {
+      color: hsl(228, 45%, 44%);
+    }
+    
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+      color: #666;
+      gap: 10px;
+      grid-column: 1 / -1;
+    }
+
+    .loading-spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #ff5000;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    .no-more {
+      text-align: center;
+      padding: 30px;
+      color: #999;
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .suggestionsbox {
+      position: absolute;
+      margin-top: 44px;
+      width: 100%;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+
+    .suggestion {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #ccc;
+      border-top: none;
+      max-height: 200px;
+      overflow-y: auto;
+      z-index: 10;
+    }
+
+    .navbar {
+      user-select: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #ffffff;
+      padding: 10px 20px;
+      color: #000000;
+      position: fixed;
+      top: 0;
+      height: 5.5%;
+      width: 100%;
+      z-index: 1000;
+      gap: 15px;
+      list-style-type: none;
+    }
+
+    .nav-right,
+    .nav-left {
+      font-size: small;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      list-style-type: none;
+    }
+
+    .nav-right li:hover,
+    .nav-left li:hover {
+      color: #ff6606;
+    }
+
+    .login {
+      color: #ff4500;
+    }
+
+    .topcolor {
+      margin-top: 0px;
+      width: 100%;
+      height: 73px;
+      z-index: -1;
+    }
+
+    .superbanner {
+      object-fit: cover;
+      width: 100%;
+      margin-top: 40px;
+      height: 90%;
+      z-index: -1;
+    }
+
+    .search {
+      transform: translateX(-50%);
+      margin-left: 50%;
+      text-align: center;
+      display: flex;
+      position: absolute;
+      margin-top: 55px;
+      width: 42.3%;
+      height: 44px;
+      border: 2px solid #ff4500;
+      border-radius: 12px;
+      background: #ffffff;
+      z-index: 100;
+
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+    }
+
+    .top {
+      width: 13%;
+      margin-top: 8px;
+
+    }
+
+    .searchinput {
+
+      width: 100%;
+      border: none;
+      outline: none;
+    }
+
+    .go {
+      font-size: 16.5px;
+      margin-top: 0.3%;
+      margin-left: auto;
+      margin-right: 0.4%;
+      width: 13%;
+      height: 90%;
+      border: none;
+      border-radius: 8px;
+      background: #ff4500;
+      color: #ffffff;
+    }
+
+    .go:hover {
+      background: #ff6606;
+      cursor: pointer;
+    }
+
+    .chooser {
+      display: flex;
+      margin-top: 125px;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 130px;
+      gap: 10px;
+    }
+
+    .text {
+      color: #ff0000;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+
+    .text1 {
+      color: #11c004;
+      font-weight: 700;
+      margin-left: 5px;
+    }
+
+    .mainskeleton {
+      margin-inline: 3%;
+      display: grid;
+      gap: 20px;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      grid-template-rows: 200px 200px;
+    }
+
+
+    .fenlei {
+      user-select: none;
+      border-radius: 15px;
+      color: #000000;
+      background: #eeeded;
+      padding-left: 10px;
+      display: grid;
+      grid-template-columns: 1;
+      grid-row: 1/span 2;
+    }
+
+    .fenlei .item {
+      font-size: small;
+    }
+
+    .fenlei .item:hover {
+      color: #ff5000;
+    }
+
+    .biglogin {
+      display: grid;
+      grid-column: 4;
+      grid-row: 1/span 2;
+      border-radius: 15px;
+      color: #867f7f;
+      background: #eeeded;
+      padding-top: 10px;
+      justify-content: center;
+    }
+
+    .windowsbar {
+      gap: 15px;
+      display: grid;
+      grid-column: 2/span 2;
+      grid-row: 2;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+    }
+
+    .chuchuang {
+      position: relative;
+      display: grid;
+      border-radius: 15px;
+      color: #867f7f;
+      background: #eeeded;
+      transition: all 0.3s ease;
+    }
+
+    .chuchuangimg {
+      object-fit: cover;
+      width: 100%;
+      display: grid;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .chuchuang1 {
+      position: relative;
+      border-radius: 15px;
+      color: #867f7f;
+      background: #eeeded;
+      transition: all 0.3s ease;
+    }
+
+    .chuchuang1:hover {
+      transform: translateY(-4px);
+      /* 悬停时向上移动4像素 */
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      /* 添加阴影效果 */
+    }
+
+    .chuchuang:hover {
+      transform: translateY(-4px);
+      /* 悬停时向上移动4像素 */
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      /* 添加阴影效果 */
+    }
+
+    .price {
+      left: 50%;
+      position: absolute;
+      bottom: 10px;
+      transform: translateX(-50%);
+      width: fit-content;
+      color: white;
+      background-color: #ff5000;
+      border-radius: 5px;
+    }
+
+    .loginicon {
+      border: 2px solid #fb855a;
+      border-radius: 5px;
+      width: 50px;
+      height: 50px;
+    }
+
+    .pro1 {
+      padding: 3% 5%;
+      font-size: medium;
+      font-weight: 600;
+      color: #000000;
+      grid-column: 1;
+    }
+
+    .pro2 {
+      padding: 3% 5%;
+      font-size: medium;
+      font-weight: 600;
+      color: #000000;
+      grid-column: 2;
+    }
+
+    .pro3 {
+      padding: 3% 5%;
+      font-size: medium;
+      font-weight: 600;
+      color: #000000;
+      grid-column: 3;
+    }
+
+    .pro4 {
+      padding: 3% 5%;
+      font-size: medium;
+      font-weight: 600;
+      color: #000000;
+      grid-column: 4;
+    }
+
+    .p1 {
+      overflow: hidden;
+      grid-column: 2;
+      grid-row: 1;
+    }
+
+    .p2 {
+      padding: 3% 5%;
+      font-size: medium;
+      font-weight: 600;
+      color: #000000;
+      grid-column: 3;
+      grid-row: 1;
+    }
+
+    .navbar2 {
+      user-select: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-direction: row;
+      margin-top: 20px;
+    }
+
+    .nav3:hover,
+    .nav:hover {
+      color: #ff4500;
+    }
+
+    .nav.active {
+      color: #ff4500;
+      display: flex;
+      background-color: #e6dddd;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .block {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: auto;
+      margin-left: 30px;
+      margin-right: 30px;
+      margin-top: 15px;
+    }
+
+    .box {
+      height: 300px;
+      width: 224px;
+      display: grid;
+      border-radius: 15px;
+      background: #eeeded;
+      transition: all 0.3s ease;
+    }
+
+    .box:hover {
+      transform: translateY(-4px);
+      /* 悬停时向上移动4像素 */
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+      /* 添加阴影效果 */
+    }
+
+    .boxprice {
+      font-weight: 700;
+      color: #ff4500;
+    }
+
+    .boximg {
+      border-radius: 15px;
+      overflow: hidden;
+      height: 224px;
+      width: 224px;
+    }
+
+    .carousel-track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.5s ease;
+    }
+
+    .carousel-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .carousel-dots {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .dot.active {
+      background: rgba(255, 255, 255, 1);
+    }
+
+    .navbar3 {
+      margin-bottom: 10px;
+      height: 40%;
+      width: 100%;
+      background-color: #ddd8d8;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      flex-direction: row;
+      list-style-type: none;
+      gap: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .mainskeleton {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .dongtu,
+      .topcolor,
+      .superbanner,
+      .sotongkuan,
+      .小程序,
+      .navbar3,
+      .fenlei,
+      .biglogin,
+      .chuchuang,
+      .chuchuang1 {
+        display: none;
+      }
+
+      .container {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+      }
+
+      .search {
+        width: 80%;
+      }
+
+    }
+  </style>
+  <style>
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      /* 很重要！让body有高度 */
+    }
+
+    #app {
+      position: relative;
+      margin-top: 0%;
+      width: 100%;
+      height: 100%;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <nav class="navbar">
+      <ul class="nav-left">
+        <li>中国大陆</li>
+        <li class="login">亲，请登录</li>
+        <li>免费注册</li>
+        <li>网页无障碍</li>
+        <li>切换企业版</li>
+        <li>选择主题</li>
+      </ul>
+      <ul class="nav-right">
+        <li>已买到的宝贝</li>
+        <li>我的掏宝</li>
+        <li>购物车</li>
+        <li>收藏夹</li>
+        <li>免费开店</li>
+        <li>白牛卖家中心</li>
+        <li>帮助中心</li>
+      </ul>
+    </nav>
+    <div class="container">
+      <div class="topcolor">
+        <img class="superbanner" src="./src/横幅.png" />
+      </div>
+      <div class="dongtu">
+
+      </div>
+      <div class="search-container">
+        <div class="search">
+          <div class="top">宝贝</div>
+          <input class="searchinput" v-model="searchQuery" @focus="isVisible = true" @blur="hideSuggestions" type="text"
+            placeholder="法式浪漫珍珠耳环">
+          <button class="go">搜索</button>
+          <div class="suggestionsbox" v-if="isVisible && filterSuggestions.length">
+            <div v-for="suggestion in filterSuggestions" :key="suggestion" class="suggestion"
+              @click='selectItem(suggestion)'>
+              {{ suggestion }}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sotongkuan"></div>
+      <div class="小程序"></div>
+      <div class="screen-outer">
+        <div class="chooser">
+          <div class="mod0">
+            <!--<img class=""></img>-->
+            <span class="text">地猫</span>
+          </div>
+          <div class="mod1">
+            <img class="icon" src="./src/tu1.gif"></img>
+            <span class="text">掏宝直播</span>
+          </div>
+          <div class="mod2">
+            <img class="icon" src="./src/tu2.png"></img>
+            <span class="text">淘宝企业购</span>
+          </div>
+          <div class="mod3">
+            <img class="icon" src="./src/tu3.png"></img>
+            <span class="text">司法拍卖</span>
+          </div>
+          <div class="mod4">
+            <img class="icon" src="./src/tu4.png"></img>
+            <span class="text1">地猫超市</span>
+          </div>
+          <div class="mod5">
+            <img class="icon" src="./src/tu5.png"></img>
+            <span class="text1">国家补贴</span>
+          </div>
+          <div class="mod6">
+            <img class="icon" src="./src/tu6.png"></img>
+            <span class="text">领券中心</span>
+          </div>
+          <div class="mod7">
+            <!----<img class="icon"></img>-->
+            <span class="text">秋换新超值购</span>
+          </div>
+        </div>
+        <div class="main">
+          <div class="mainskeleton">
+            <div class="fenlei">
+              分类
+              <div class="item">全场九折起/抢省钱补贴</div>
+              <div class="item">电脑/配件/办公/文具</div>
+              <div class="item">工业品/商业/农业/定制</div>
+              <div class="item">家电/手机/通信/数码</div>
+              <div class="item">家具/家装/家居/厨具</div>
+              <div class="item">女装/男装/内衣/配饰</div>
+              <div class="item">女鞋/男鞋/运动/户外</div>
+              <div class="item">汽车/珠宝/文玩/箱包</div>
+              <div class="item">食品/生鲜/酒类/健康</div>
+              <div class="item">母婴/童装/玩具/宠物</div>
+              <div class="item">美妆/个护/娱乐/图书</div>
+            </div>
+
+
+            <div class="biglogin">
+              <img class="photo">登录后更多精彩</img>
+              <div class="navbar3">
+                <li class="nav3">
+                  <img class="loginicon" src="./src/yimaidao.png"></img>
+                  <div class="nav3-1">已买到</div>
+                </li>
+                <li class="nav3">
+                  <img class="loginicon" src="./src/wode.png"></img>
+                  <div class="nav3-2">我的</div>
+                </li>
+                <li class="nav3">
+                  <img class="loginicon" src="./src/gouwuche.png"></img>
+                  <div class="nav3-3">购物车</div>
+                </li>
+                <li class="nav3">
+                  <img class="loginicon" src="./src/shoucangjia.png"></img>
+                  <div class="nav3-4">收藏夹</div>
+                </li>
+              </div>
+            </div>
+            <div class="chuchuang p1">
+              <div class="carousel-track" :style="{ transform: `translateX(-${index * 100}%)` }">
+                <img v-for="(banner, i) in banners" :key="i" :src="banner" class="carousel-img">
+              </div>
+              <div class="carousel-dots">
+                <span v-for="(banner, i) in banners" :key="i"
+                  :class="['dot', { active: index === i }]"></span>
+              </div>
+
+            </div>
+            <div class="chuchuang p2">
+              百亿补贴·买贵必赔
+              <div class="price">￥1145</div>
+              <img class="chuchuangimg" src="./src/cuxiao.png"></img>
+            </div>
+            <div class="windowsbar">
+              <div class="chuchuang1 pro1">
+                领券中心
+                <div class="price">￥5230</div>
+                <img class="chuchuangimg" src="./src/cuxiao2.png"></img>
+              </div>
+              <div class="chuchuang1 pro2">
+                开学季
+                <div class="price">￥15.2</div>
+                <img class="chuchuangimg" src="./src/cuxiao3.png"></img>
+              </div>
+              <div class="chuchuang1 pro3">
+                国家补贴
+                <div class="price">￥19.19</div>
+                <img class="chuchuangimg" src="./src/cuxiao4.png"></img>
+              </div>
+              <div class="chuchuang1 pro4">
+                淘宝秒杀
+                <div class="price">￥13.2</div>
+                <img class="chuchuangimg" src="./src/cuxiao5.png"></img>
+              </div>
+            </div>
+          </div>
+          <div class="navbar2">
+            <div v-for="nav in navItems" :key="nav.name" :class="['nav', { active: activeNav === nav.name }]"
+              @click="handleNavClick(nav)"> {{ nav.icon }} {{ nav.name }}
+            </div>
+          </div>
+          <!-- block部分，使用v-for动态渲染 -->
+          <div class="block">
+            <div v-for="product in products" :key="product.id" class="box">
+              <img class="boximg" :src="product.image" :alt="product.name">
+              <div class="boxtext">{{ product.name }}</div>
+              <div class="boxprice">{{ product.price }}</div>
+            </div>
+          </div>
+
+          <!-- 添加加载状态提示 -->
+          <div v-if="isLoading" class="loading">
+            <div class="loading-spinner"></div>
+            <span>正在加载中...</span>
+          </div>
+
+          <div v-if="!hasMore" class="no-more">
+            <span>🎉 没有更多商品了</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="attribution">
+      部分素材来自网络,侵权必删.
+      Coded by <a href="#">Ricochet</a>.
+    </footer>
+  </div>
+
+  <script>
+    const { createApp, ref, onMounted, onUnmounted, computed } = Vue;
+    
+    createApp({
+      setup() {
+        // 商品数据和状态
+        const products = ref([]);
+        const page = ref(1);
+        const isLoading = ref(false);
+        const hasMore = ref(true);
+        const activeNav = ref('猜你喜欢');
+        //当前选中的商品池
+        const navItems = ref([
+          { name: '猜你喜欢', icon: '❤', pool: 'recommend' },
+          { name: '运动户外', icon: '🏓', pool: 'sports' },
+          { name: '馋嘴零食', icon: '🍞', pool: 'snacks' },
+          { name: '潮电数码', icon: '💻', pool: 'digital' },
+          { name: '服饰时尚', icon: '🧥', pool: 'cloths' },
+          { name: '家装建材', icon: '🚪', pool: 'building' },
+          { name: '办公文具', icon: '🖊', pool: 'office' },
+          { name: '健康保健', icon: '💊', pool: 'health' },
+        ]);
+        const currentProductpool = ref('recommend');
+        const handleNavClick = (nav) => {
+          activeNav.value = nav.name;
+          currentProductpool.value = nav.pool;//切换商品池
+          document.title = `${nav.name}-掏包网`;
+          //清空当前商品重新加载
+          products.value = [];
+          page.value = 1;
+          hasMore.value = true;
+          loadMoreProduct();
+        };
+
+        // 商品库
+        const productpool = {
+          recommend: [//猜你喜欢
+            {
+              name: "封箱胶带透明大卷加厚封口包装胶带宽快递打包透明胶封箱",
+              price: "￥32.4",
+              image: "./src/胶带.png",
+            },
+            {
+              name: "古风银杏一字扭扭夹2025新款盘发发夹女后脑勺气质",
+              price: "￥25.84",
+              image: "./src/夹子.png",
+            },
+            {
+              name: "大人实用华硕无线鼠标静音蓝牙双模充电笔记本电",
+              price: "￥23.8",
+              image: "./src/鼠标.png",
+            },
+            {
+              name: "辣条",
+              price: "￥5.20",
+              image: "./src/辣条.png",
+            },
+          ],
+          sports: [{//运动户外
+            name: "加长瞄准镜激光准直",
+            price: "￥26.02",
+            image: "./src/miaozhunjing.png",
+          },
+          {
+            name: "快拔套cosplay快速背心",
+            price: "￥32.4",
+            image: "./src/dangua.png",
+          }, {
+            name: "户外登山包超能装防水轻便daypack",
+            price: "￥564.2",
+            image: "./src/dengshanbao.png",
+          },],
+          snacks: [{
+            name: '乌鸡蛋盒装零食爱吃小孩爱吃',
+            price: '￥327.2',
+            image: './src/wujidan.png',
+          }, {
+            name: '辣条美食馋嘴零食美味爆辣',
+            price: '￥21.2',
+            image: './src/辣条.png',
+          }, {
+            name: '酥脆锅巴大人小孩爱吃童年经典',
+            price: '￥9.9',
+            image: './src/lingshi.png',
+          },],
+          digital: [{
+            name: '企业级服务器刀片服务器高级算力商用',
+            price: '￥114514.19',
+            image: './src/daopianfuwuqi.png',
+          }, {
+            name: 'axo电脑主板高级运行配件保修主板',
+            price: '￥5643',
+            image: './src/diannaozhuban.png',
+          }, {
+            name: '高速U盘即插即用大容量热插拔',
+            price: '￥43.9',
+            image: './src/upan.png',
+          },],
+          cloths: [
+            {
+              name: '男款韩式长袖阳光纯棉',
+              price: '￥64.2',
+              image: './src/txu.jpeg',
+            }, {
+              name: '女新款夏季短袖舒适外出',
+              price: '￥64.2',
+              image: './src/nvyifu.jpg',
+            }, {
+              name: '潮流百搭长袖韩款女士',
+              price: '￥86.2',
+              image: './src/changxiu.jpeg',
+            }, {
+              name: '儿童新款2025lababa可爱',
+              price: '￥65.2',
+              image: './src/ertong.jpeg',
+            },],
+          building: [{
+            name: '牛角犄角挂饰客厅装饰',
+            price: '￥642',
+            image: './src/niujiao.png',
+          }, {
+            name: '油漆家具使用装修无害无毒',
+            price: '￥35',
+            image: './src/youqi.png',
+          }, {
+            name: '工厂定制铝合金窗架加工',
+            price: '￥56.2',
+            image: './src/lvcai.png',
+          },],
+          office: [{
+            name: '钢笔墨水学生用练字',
+            price: '￥12.5',
+            image: './src/pen.png',
+          }, {
+            name: '自描插画本儿童绘画本',
+            price: '￥15.2',
+            image: './src/chahua.png',
+          }, {
+            name: '尼龙笔袋大容量多功能',
+            price: '￥2.9',
+            image: './src/bidai.png',
+          },],
+          health: [{
+            name: '车载急救包户外实用应急sos',
+            price: '￥64',
+            image: './src/jijiubao.png',
+          }, {
+            name: '复苏呼吸机',
+            price: '￥3545861',
+            image: './src/huxiji.png',
+          }, {
+            name: '消毒纱布医用止血敷料',
+            price: '￥5.5',
+            image: './src/shabu.png',
+          }, {
+            name: '高温消毒医用杀菌敷料创口',
+            price: '￥9.5',
+            image: './src/fuliao.png',
+          }],
+        }
+        // 搜索建议相关
+        const searchQuery = ref('');//搜索查询字符串
+        const isVisible = ref(false);//建议框可见性
+        const suggestions = ref(productpool.recommend.map(product => product.name));//建议列表
+        const filterSuggestions = computed(() => {
+          if (!searchQuery.value) return suggestions.value; // 如果搜索框为空，返回所有建议
+          return suggestions.value.filter(suggestion => suggestion.includes(searchQuery.value));
+        });
+        const selectItem = (product) => {
+          searchQuery.value = product;
+          isVisible.value = false;
+        };
+        const hideSuggestions = () => {
+          setTimeout(() => {
+            isVisible.value = false;
+          }, 200); // 延迟200毫秒隐藏建议框，确保点击事件先触发
+        };
+        // 生成随机商品函数
+        const randomproducts = (min = 5, max = 15) => {
+          const count = Math.floor(Math.random() * (max - min + 1)) + min;
+          const newproducts = [];
+          const currentPool = productpool[currentProductpool.value];//获取当前商品池
+          for (let i = 0; i < count; i++) {
+            // 正确生成随机索引：0 到 productpool.length-1
+            const randomindex = Math.floor(Math.random() * currentPool.length);
+            const originalProduct = currentPool[randomindex];
+
+            // 创建新商品（带唯一ID）
+            const newProduct = {
+              ...originalProduct,
+              id: Date.now() + i, // 唯一ID
+              name: `${originalProduct.name}`
+            };
+
+            newproducts.push(newProduct);
+          }
+
+          return newproducts;
+        };
+
+        // 加载更多商品函数
+        const loadMoreProduct = () => {
+          if (isLoading.value || !hasMore.value) return;
+
+          // 设置isloading为true以免重复加载
+          isLoading.value = true;
+
+          // 模拟网络请求延迟
+          setTimeout(() => {
+            const newproducts = randomproducts(5, 15);
+            products.value = [...products.value, ...newproducts];
+            page.value++;
+            isLoading.value = false;
+
+            // 加载9页后停止
+            if (page.value > 9) {
+              hasMore.value = false;
+            }
+          }, 800);
+        };
+
+        // 滚动检测函数
+        const checkScrollPosition = () => {
+          const scrollTop = window.scrollY;
+          const windowHeight = window.innerHeight;
+          const documentHeight = document.documentElement.scrollHeight;
+
+          if (scrollTop + windowHeight >= documentHeight - 100 && !isLoading.value) {
+            loadMoreProduct();
+          }
+        };
+
+        //轮播图
+        const banners = [
+          './src/banner.png',
+          './src/banner2.png',
+          './src/banner3.png',
+          './src/banner4.png',
+          './src/banner5.png',
+        ];
+        const index = ref(0);
+        const nextslide = () => {
+          index.value = (index.value + 1) % banners.length;
+        };
+        onMounted(() => { setInterval(nextslide, 3000); });
+
+        // 生命周期钩子
+        onMounted(() => {
+          window.addEventListener('scroll', checkScrollPosition);
+          // 初始加载第一页
+          loadMoreProduct();
+        });
+
+        onUnmounted(() => {
+          window.removeEventListener('scroll', checkScrollPosition);
+        });
+
+        return {
+          products,
+          page,
+          isLoading,
+          hasMore,
+          activeNav,
+          navItems,
+          currentProductpool,
+          handleNavClick,
+          productpool,
+          searchQuery,
+          isVisible,
+          suggestions,
+          filterSuggestions,
+          selectItem,
+          hideSuggestions,
+          randomproducts,
+          loadMoreProduct,
+          checkScrollPosition,
+          banners,
+          index,
+          nextslide
+        };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
